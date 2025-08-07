@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather Web App</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="weather-app">
+      <div class="app-header">
+        <div class="header-content">
+          <div class="logo-section">
+            <i class="bx bx-cloud-snow"></i>
+            <h1 class="app-title">WeatherAPP</h1>
+          </div>
+          <div class="app-actions">
+            <button class="btn" id="theme-toggle-btn" title="Toggle Theme">
+              <i class="bx bx-moon"></i>
+            </button>
+            <button class="btn" id="refresh-btn" title="Refresh">
+              <i class="bx bx-refresh"></i>
+            </button>
+            <button class="btn" id="location-btn" title="Use my location">
+              <i class="bx bx-current-location"></i>
+            </button>
+            <button class="btn" id="favorites-btn" title="Favorites">
+              <i class="bx bx-heart"></i>
+            </button>
+            <button class="btn" id="settings-btn" title="Settings">
+              <i class="bx bx-cog"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="weather-alerts" id="weather-alerts"></div>
+
+      <div class="search-container">
+        <div class="search-wrapper">
+          <i class="bx bx-search search-icon"></i>
+          <input
+            type="text"
+            class="search-input"
+            id="search-input"
+            placeholder="Search for a city..."
+          />
+          <button class="search-btn" id="search-btn">
+            <i class="bx bx-search"></i>
+          </button>
+        </div>
+
+        <div class="location-autocomplete" id="location-autocomplete"></div>
+
+        <div class="favorites-dropdown" id="favorites-dropdown">
+          <div class="favorites-header">
+            <h3>Favorite Locations</h3>
+            <button class="add-favorite-btn" id="add-favorite-btn">
+              <i class="bx bx-plus"></i>
+              Add Current
+            </button>
+          </div>
+          <div class="favorites-list" id="favorites-list"></div>
+        </div>
+      </div>
+
+      <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Loading weather data...</div>
+      </div>
+
+      <div class="error-message" id="error-message"></div>
+
+      <div class="weather-display" id="weather-display">
+        <div class="location-section">
+          <div class="location" id="location">
+            <i class="bx bx-map"></i>
+            <span>Loading...</span>
+            <button
+              class="favorite-btn"
+              id="current-favorite-btn"
+              title="Add to favorites"
+            >
+              <i class="bx bx-heart"></i>
+            </button>
+          </div>
+          <div class="date-time" id="date-time">--:--, --- --</div>
+        </div>
+
+        <div class="current-weather">
+          <div class="current-weather-container">
+            <div class="weather-main">
+              <div class="weather-icon-container">
+                <img
+                  class="weather-icon"
+                  id="weather-icon"
+                  src=""
+                  alt="Weather icon"
+                />
+                <div class="weather-animation" id="weather-animation"></div>
+              </div>
+              <div class="temperature" id="temperature">
+                <span class="temp-value">--</span>
+                <span>°</span>
+                <span class="temp-unit">C</span>
+              </div>
+              <div class="weather-description" id="weather-description">
+                -- --
+              </div>
+            </div>
+
+            <div class="weather-details">
+              <div class="detail-card">
+                <i class="bx bx-thermometer detail-icon"></i>
+                <div class="detail-value" id="feels-like">--°</div>
+                <div class="detail-label">Feels Like</div>
+              </div>
+              <div class="detail-card">
+                <i class="bx bx-droplet detail-icon"></i>
+                <div class="detail-value" id="humidity">--%</div>
+                <div class="detail-label">Humidity</div>
+              </div>
+              <div class="detail-card">
+                <i class="bx bx-wind detail-icon"></i>
+                <div class="detail-value" id="wind-speed">-- km/h</div>
+                <div class="detail-label">Wind Speed</div>
+              </div>
+              <div class="detail-card">
+                <i class="bx bx-sun detail-icon"></i>
+                <div class="detail-value" id="uv-index">--</div>
+                <div class="detail-label">UV Index</div>
+              </div>
+              <div class="detail-card">
+                <i class="bx bx-show detail-icon"></i>
+                <div class="detail-value" id="visibility">-- km</div>
+                <div class="detail-label">Visibility</div>
+              </div>
+              <div class="detail-card">
+                <i class="bx bx-cloud-rain detail-icon"></i>
+                <div class="detail-value" id="precipitation">-- mm</div>
+                <div class="detail-label">Precipitation</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="weather-maps-container">
+          <div class="section-title">
+            <i class="bx bx-map-alt"></i>
+            <span>Weather Maps</span>
+          </div>
+          <div class="maps-controls">
+            <button class="map-btn" data-map="satellite" id="satellite-btn">
+              <i class="bx bx-satellite"></i>
+              Satellite
+            </button>
+            <button class="map-btn active" data-map="osm" id="osm-btn">
+              <i class="bx bx-map"></i>
+              Map
+            </button>
+          </div>
+          <div class="map-container">
+            <div id="weather-map"></div>
+            <div class="map-overlay">
+              <div class="map-info">
+                <div class="map-info-item">
+                  <span class="map-info-label">Latitude:</span>
+                  <span class="map-info-value" id="map-lat">--</span>
+                </div>
+                <div class="map-info-item">
+                  <span class="map-info-label">Longitude:</span>
+                  <span class="map-info-value" id="map-lon">--</span>
+                </div>
+                <div class="map-info-item">
+                  <span class="map-info-label">Zoom:</span>
+                  <span class="map-info-value" id="map-zoom">--</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="air-quality-container">
+          <div class="section-title">
+            <i class="bx bx-wind"></i>
+            <span>Air Quality</span>
+          </div>
+          <div class="air-quality-info">
+            <div class="aqi-card">
+              <div class="aqi-value" id="aqi-value">--</div>
+              <div class="aqi-label" id="aqi-label">--</div>
+              <div class="aqi-bar">
+                <div class="aqi-progress" id="aqi-progress"></div>
+              </div>
+            </div>
+            <div class="aqi-details">
+              <div class="aqi-detail">
+                <span class="detail-name">PM2.5</span>
+                <span class="detail-value" id="pm25">--</span>
+              </div>
+              <div class="aqi-detail">
+                <span class="detail-name">PM10</span>
+                <span class="detail-value" id="pm10">--</span>
+              </div>
+              <div class="aqi-detail">
+                <span class="detail-name">O₃</span>
+                <span class="detail-value" id="o3">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hourly-forecast-container">
+          <div class="section-title">
+            <i class="bx bx-time"></i>
+            <span>Hourly Forecast</span>
+          </div>
+          <div class="hourly-forecast-items" id="hourly-forecast-items"></div>
+        </div>
+
+        <div class="forecast-container">
+          <div class="section-title">
+            <i class="bx bx-calendar"></i>
+            <span id="forecast-title">7-Day Forecast</span>
+          </div>
+          <div class="forecast-items" id="forecast-items"></div>
+        </div>
+
+        <div class="weather-stats-container">
+          <div class="section-title">
+            <i class="bx bx-bar-chart-alt-2"></i>
+            <span>Weather Statistics</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="bx bx-thermometer"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-label">High Today</div>
+                <div class="stat-value" id="high-temp">--°</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="bx bx-thermometer"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-label">Low Today</div>
+                <div class="stat-value" id="low-temp">--°</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="bx bx-droplet"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-label">Rain Chance</div>
+                <div class="stat-value" id="rain-chance">--%</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="bx bx-wind"></i>
+              </div>
+              <div class="stat-info">
+                <div class="stat-label">Wind Gust</div>
+                <div class="stat-value" id="wind-gust">-- km/h</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="additional-info">
+          <div class="info-section">
+            <div class="section-title">
+              <i class="bx bx-sun"></i>
+              <span>Sun & Moon</span>
+            </div>
+            <div class="sun-moon-info">
+              <div class="sun-info">
+                <div class="sunrise">
+                  <i class="bx bx-sunrise"></i>
+                  <div>
+                    <div class="info-label">Sunrise</div>
+                    <div class="info-value" id="sunrise-time">--:--</div>
+                  </div>
+                </div>
+                <div class="sunset">
+                  <i class="bx bx-sunset"></i>
+                  <div>
+                    <div class="info-label">Sunset</div>
+                    <div class="info-value" id="sunset-time">--:--</div>
+                  </div>
+                </div>
+              </div>
+              <div class="moon-info">
+                <div class="moon-phase">
+                  <i class="bx bx-moon" id="moon-icon"></i>
+                  <div>
+                    <div class="info-label">Moon Phase</div>
+                    <div class="info-value" id="moon-phase">--</div>
+                  </div>
+                </div>
+                <div class="moonrise">
+                  <i class="bx bx-moon"></i>
+                  <div>
+                    <div class="info-label">Moonrise</div>
+                    <div class="info-value" id="moonrise-time">--:--</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-section">
+            <div class="section-title">
+              <i class="bx bx-wind"></i>
+              <span>Wind & Pressure</span>
+            </div>
+            <div class="wind-pressure-info">
+              <div class="wind-direction">
+                <i class="bx bx-compass"></i>
+                <div>
+                  <div class="info-label">Wind Direction</div>
+                  <div class="info-value" id="wind-direction">--</div>
+                </div>
+              </div>
+              <div class="pressure">
+                <i class="bx bx-trending-up"></i>
+                <div>
+                  <div class="info-label">Pressure</div>
+                  <div class="info-value" id="pressure">-- mb</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="unit-toggle">
+          <button class="unit-btn active" id="celsius-btn">°C</button>
+          <button class="unit-btn" id="fahrenheit-btn">°F</button>
+        </div>
+
+        <div class="last-updated" id="last-updated">Last updated: --:--:--</div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="settings-modal">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Settings</h2>
+          <button class="modal-close" id="modal-close">
+            <i class="bx bx-x"></i>
+          </button>
+        </div>
+        <div class="modal-content">
+          <div class="setting-group">
+            <h3>Display</h3>
+            <div class="setting-item">
+              <label>Theme</label>
+              <select id="theme-select">
+                <option value="auto">Auto</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </div>
+            <div class="setting-item">
+              <label>Units</label>
+              <select id="units-select">
+                <option value="metric">Metric (°C, km/h)</option>
+                <option value="imperial">Imperial (°F, mph)</option>
+              </select>
+            </div>
+          </div>
+          <div class="setting-group">
+            <h3>Notifications</h3>
+            <div class="setting-item">
+              <label>Weather Alerts</label>
+              <input type="checkbox" id="alerts-toggle" />
+            </div>
+            <div class="setting-item">
+              <label>Auto-refresh</label>
+              <select id="refresh-interval">
+                <option value="5">5 minutes</option>
+                <option value="15" selected>15 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="60">1 hour</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="./script.js"></script>
+  </body>
+</html>
